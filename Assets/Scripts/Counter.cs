@@ -1,22 +1,47 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
 
 public class Counter : MonoBehaviour
 {
-    [SerializeField] private TextMeshPro _text;
-    private bool _isRun = true;
+    [SerializeField] private Viewer _viewer;
+
+    private bool _isRun = false;
+    private Coroutine _coroutine;
+    private int _count = 0;
 
     private void Start()
     {
-        _text.text = 0.ToString();
-        StartCoroutine(CountUp());
+        ContinueExecution();
     }
 
     private void Update()
     {
         if (Input.GetMouseButtonDown(0))
-            _isRun = !_isRun;
+        {
+            if (_isRun == false)
+            {
+                _isRun = true;
+
+                Stop();
+            }
+            else
+            {
+                _isRun = false;
+
+                ContinueExecution();
+            }
+        }
+    }
+
+    private void Stop()
+    {
+        if (_coroutine != null)
+            StopCoroutine(_coroutine);
+    }
+
+    private void ContinueExecution()
+    {
+        _coroutine = StartCoroutine(CountUp());
     }
 
     private IEnumerator CountUp()
@@ -24,22 +49,16 @@ public class Counter : MonoBehaviour
         float delay = 0.5f;
         bool isRun = false;
         var wait = new WaitForSeconds(delay);
-        int count = 0;
 
         while (isRun == false)
         {
-            if (_isRun == true)
-            {
-                count++;
-                DisplayCountup(count);
-            }
+            _count++;
+
+            _viewer.DisplayCountUp(_count);
 
             yield return wait;
         }
     }
 
-    private void DisplayCountup(int count)
-    {
-        _text.text = count.ToString();
-    }
+ 
 }
