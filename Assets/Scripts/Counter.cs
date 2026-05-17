@@ -1,36 +1,50 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCounters;
 
 public class Counter : MonoBehaviour
 {
     [SerializeField] private Viewer _viewer;
+    [SerializeField] private InputReader _inputReader;
 
-    private bool _isRun = false;
     private Coroutine _coroutine;
     private int _count = 0;
 
-    private void Start()
+    public event Action<int> countChanged;
+
+    //public IEnumerator CountUp()
+    //{
+    //    float delay = 0.5f;
+    //    bool isRun = false;
+    //    var wait = new WaitForSeconds(delay);
+
+    //    while (isRun == false)
+    //    {
+    //        _count++;
+
+    //        _viewer.DisplayCountUp(_count);
+
+    //        yield return wait;
+    //    }
+    //}
+
+    private void OnEnable()
     {
-        ContinueExecution();
+        _inputReader.ButtonClicked += ToggleCounting;
     }
 
-    private void Update()
+    private void OnDisable()
     {
-        if (Input.GetMouseButtonDown(0))
-        {
-            if (_isRun == false)
-            {
-                _isRun = true;
+        _inputReader.ButtonClicked -= ToggleCounting;
+    }
 
-                Stop();
-            }
-            else
-            {
-                _isRun = false;
-
-                ContinueExecution();
-            }
-        }
+    private void ToggleCounting(bool poop)
+    {
+        if (poop)
+            ContinueExecution();
+        else
+            Stop();
     }
 
     private void Stop()
@@ -44,7 +58,7 @@ public class Counter : MonoBehaviour
         _coroutine = StartCoroutine(CountUp());
     }
 
-    private IEnumerator CountUp()
+    public IEnumerator CountUp()
     {
         float delay = 0.5f;
         bool isRun = false;
@@ -54,11 +68,18 @@ public class Counter : MonoBehaviour
         {
             _count++;
 
-            _viewer.DisplayCountUp(_count);
+            countChanged?.Invoke(_count);
 
             yield return wait;
         }
     }
+    //public void CountUp() 
+    //{
+    //    _count++;
+    //}
 
- 
+    //public int GetCount() 
+    //{
+    //    return _count;
+    //}
 }
