@@ -10,24 +10,9 @@ public class Counter : MonoBehaviour
 
     private Coroutine _coroutine;
     private int _count = 0;
+    private bool _isRun = false;
 
     public event Action<int> countChanged;
-
-    //public IEnumerator CountUp()
-    //{
-    //    float delay = 0.5f;
-    //    bool isRun = false;
-    //    var wait = new WaitForSeconds(delay);
-
-    //    while (isRun == false)
-    //    {
-    //        _count++;
-
-    //        _viewer.DisplayCountUp(_count);
-
-    //        yield return wait;
-    //    }
-    //}
 
     private void OnEnable()
     {
@@ -37,25 +22,6 @@ public class Counter : MonoBehaviour
     private void OnDisable()
     {
         _inputReader.ButtonClicked -= ToggleCounting;
-    }
-
-    private void ToggleCounting(bool poop)
-    {
-        if (poop)
-            ContinueExecution();
-        else
-            Stop();
-    }
-
-    private void Stop()
-    {
-        if (_coroutine != null)
-            StopCoroutine(_coroutine);
-    }
-
-    private void ContinueExecution()
-    {
-        _coroutine = StartCoroutine(CountUp());
     }
 
     public IEnumerator CountUp()
@@ -73,13 +39,25 @@ public class Counter : MonoBehaviour
             yield return wait;
         }
     }
-    //public void CountUp() 
-    //{
-    //    _count++;
-    //}
 
-    //public int GetCount() 
-    //{
-    //    return _count;
-    //}
+    private void ToggleCounting()
+    {
+        _isRun = !_isRun;
+
+        if (_isRun)
+            ContinueExecution();
+        else
+            Stop();
+    }
+
+    private void Stop()
+    {
+        if (_coroutine != null)
+            StopCoroutine(_coroutine);
+    }
+
+    private void ContinueExecution()
+    {
+        _coroutine = StartCoroutine(CountUp());
+    }
 }

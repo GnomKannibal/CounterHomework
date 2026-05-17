@@ -4,22 +4,18 @@ using System;
 
 public class InputReader : MonoBehaviour
 {
+    private const int MouseLeftClickIndex = 0;
+
     private bool playerClick = false;
     private bool _isRun = false;
 
-    public event Action<bool> ButtonClicked;
+    public event Action ButtonClicked;
 
-    void Update()
+    private void Update()
     {
-        playerClick = Input.GetMouseButtonDown(0);
+        playerClick = Input.GetMouseButtonDown(MouseLeftClickIndex);
 
         if (playerClick)
-        {
-            _isRun = !_isRun;
-
-            ButtonClicked?.Invoke(_isRun);
-        }
+            ButtonClicked?.Invoke();
     }
-
-    
 }
